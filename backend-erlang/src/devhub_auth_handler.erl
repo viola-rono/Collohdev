@@ -2,6 +2,14 @@
 -export([init/2]).
 
 init(Req0, State) ->
+    case {cowboy_req:method(Req0), cowboy_req:path(Req0)} of
+        {<<"GET">>, <<"/v1/health">>} ->
+            reply_json(Req0, 200, #{<<"status">> => <<"ok">>}, State);
+        _ ->
+            init_authenticated_request(Req0, State)
+    end.
+
+init_authenticated_request(Req0, State) ->
     Path = cowboy_req:path(Req0),
     Method = cowboy_req:method(Req0),
     DeviceIdHash = cowboy_req:header(<<"x-device-id">>, Req0, <<>>),

@@ -19,3 +19,6 @@ debug.keystore
 
 # Erlang/rebar3 build artifacts
 /backend-erlang/_build/
+
+# Rust build artifacts
+/media-processor-rust/target/

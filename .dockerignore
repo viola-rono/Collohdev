@@ -1,0 +1,15 @@
+.git
+.gitignore
+.env
+.env.*
+**/.env
+**/.env.*
+**/_build
+**/target
+.gradle
+.kotlin
+.idea
+build
+app/build
+app/.gradle
+core-cpp/build

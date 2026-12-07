@@ -37,7 +37,7 @@ start(_StartType, _StartArgs) ->
             {"/u/:username", devhub_share_handler, []}
         ]}
     ]),
-    Port = list_to_integer(os:getenv("DEVHUB_PORT", "8443")),
+    Port = list_to_integer(os:getenv("PORT", os:getenv("DEVHUB_PORT", "8443"))),
     {ok, _} = cowboy:start_clear(devhub_http_listener, [
         {port, Port},
         {num_acceptors, 100},
