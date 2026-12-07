@@ -9,7 +9,7 @@
 pool_spec() ->
     PoolArgs = [
         {name, {local, devhub_pg_pool}},
-        {worker_module, epgsql_worker},
+        {worker_module, devhub_pg_worker},
         {size, 32},
         {max_overflow, 64}
     ],
