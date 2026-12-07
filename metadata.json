@@ -1,0 +1,6 @@
+{
+  "name": "DevHub",
+  "description": "DevHub developer community app with hardened phone OTP, Google sign-in, C++ core logic, and Erlang PostgreSQL backend.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

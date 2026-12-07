@@ -1,0 +1,20 @@
+{application, devhub_backend, [
+    {description, "DevHub high-concurrency authentication backend with PostgreSQL RLS"},
+    {vsn, "1.0.0"},
+    {registered, [devhub_backend_sup]},
+    {mod, {devhub_backend_app, []}},
+    {applications, [
+        kernel,
+        stdlib,
+        crypto,
+        ssl,
+        inets,
+        cowboy,
+        epgsql,
+        poolboy,
+        jsx,
+        jose
+    ]},
+    {env, []},
+    {modules, []}
+]}.
