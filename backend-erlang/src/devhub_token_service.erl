@@ -93,7 +93,7 @@ rotate_session(TxConn, RefreshToken, RequestDeviceIdHash) ->
     end.
 
 revoke_all_user_device_sessions(TxConn, UserId, DeviceIdHash, Reason) ->
-    {ok, _, OldRows} = epgsql:equery(
+    {ok, _, _Columns, OldRows} = epgsql:equery(
         TxConn,
         "UPDATE sessions SET revoked_at = NOW() "
         "WHERE user_id = $1::uuid AND device_id_hash = $2 AND revoked_at IS NULL "
