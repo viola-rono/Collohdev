@@ -206,7 +206,7 @@ upsert_device(Tx, DeviceIdHash, Platform) ->
     ).
 
 upsert_phone_user(Tx, PhoneHmac, PhoneCipher) ->
-    {ok, _, Rows} = epgsql:equery(
+    {ok, _, _Columns, Rows} = epgsql:equery(
         Tx,
         "INSERT INTO users (phone_hmac, phone_ciphertext, role) VALUES ($1, $2, 'member') "
         "ON CONFLICT (phone_hmac) DO UPDATE SET updated_at = NOW() "
@@ -216,7 +216,7 @@ upsert_phone_user(Tx, PhoneHmac, PhoneCipher) ->
     hd(Rows).
 
 upsert_google_user(Tx, SubHmac, EmailCipher) ->
-    {ok, _, Rows} = epgsql:equery(
+    {ok, _, _Columns, Rows} = epgsql:equery(
         Tx,
         "INSERT INTO users (google_sub_hmac, email_ciphertext, role) VALUES ($1, $2, 'member') "
         "ON CONFLICT (google_sub_hmac) DO UPDATE SET email_ciphertext = EXCLUDED.email_ciphertext, updated_at = NOW() "
