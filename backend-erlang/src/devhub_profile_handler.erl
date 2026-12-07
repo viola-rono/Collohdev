@@ -32,7 +32,7 @@ handle_authenticated(<<"GET">>, <<"/v1/profile/me">>, _Body, UserId, Role, Devic
     log_profile_event(UserId, DeviceIdHash, IpHmac, <<"profile_fetch">>, <<"ok">>, null),
     reply_json(Req, 200, Profile, State);
 
-handle_authenticated(<<"PUT">>, <<"/v1/profile/me">>, BodyBin, UserId, Role, DeviceIdHash, IpHmac, Req, State) ->
+handle_authenticated(<<"PUT">>, <<"/v1/profile/me">>, BodyBin, UserId, _Role, DeviceIdHash, IpHmac, Req, State) ->
     case decode_json(BodyBin) of
         {ok, Payload} ->
             case sanitize_profile_payload(Payload) of

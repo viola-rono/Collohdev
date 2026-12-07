@@ -32,7 +32,7 @@ process_image_sync(UserId, RawBytes, OriginalExt, OriginalName) ->
             case devhub_media_sanitizer:process_isolated(RawBytes, OriginalExt, background) of
                 {error, Reason} ->
                     {error, Reason};
-                {ok, Meta = #{filename := StoredName, fingerprint_sha256 := Sha256, byte_size := OutSize, mime_type := Mime}} ->
+                {ok, #{filename := StoredName, fingerprint_sha256 := Sha256, byte_size := OutSize, mime_type := Mime}} ->
                     StorageDir = os:getenv("DEVHUB_MEDIA_STORAGE_DIR", "/var/lib/devhub/media"),
                     OutPath = filename:join(StorageDir, binary_to_list(StoredName)),
                     DHash = compute_image_dhash(OutPath, Sha256),
@@ -89,7 +89,7 @@ enqueue_video_job(UserId, QuarantinePath, OriginalExt, OriginalName, TrimStartMs
                 {ok, Mime, CleanExt} ->
                     case file:read_file(binary_to_list(QuarantinePath)) of
                         {ok, Bytes} ->
-                            InitSha = binary:encode_hex(crypto:hash(sha256, Bytes), lowercase),
+                            InitSha = string:lowercase(binary:encode_hex(crypto:hash(sha256, Bytes))),
                             AssetUuid = devhub_crypto:random_uuid(),
                             JobKey = <<"vid_", AssetUuid/binary, "_", InitSha/binary>>,
                             OutFilename = <<AssetUuid/binary, ".mp4">>,
@@ -494,7 +494,7 @@ execute_ffmpeg_fallback(UserId, AssetId, InPath, StorageDir, TrimStartMs, TrimEn
                 {0, _} ->
                     case file:read_file(OutPath) of
                         {ok, OutBytes} ->
-                            Sha = binary:encode_hex(crypto:hash(sha256, OutBytes), lowercase),
+                            Sha = string:lowercase(binary:encode_hex(crypto:hash(sha256, OutBytes))),
                             Report = #{
                                 <<"sha256_hex">> => Sha,
                                 <<"primary_filename">> => list_to_binary(OutName),
@@ -624,7 +624,7 @@ invoke_recombine(VidPath, AudPath, OutPath) ->
                 {0, _} ->
                     case file:read_file(OutPath) of
                         {ok, Bytes} ->
-                            {ok, byte_size(Bytes), binary:encode_hex(crypto:hash(sha256, Bytes), lowercase)};
+                            {ok, byte_size(Bytes), string:lowercase(binary:encode_hex(crypto:hash(sha256, Bytes)))};
                         _ ->
                             {error, recombine_failed}
                     end;

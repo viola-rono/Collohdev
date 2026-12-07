@@ -38,7 +38,6 @@ verify_request_token(TxConn, AccessToken, RequestDeviceIdHash) ->
             TokenDevice = maps:get(<<"device_id">>, Claims, <<>>),
             UserId = maps:get(<<"sub">>, Claims, <<>>),
             Jti = maps:get(<<"jti">>, Claims, <<>>),
-            Role = maps:get(<<"role">>, Claims, <<"member">>),
             case devhub_crypto:constant_time_eq(TokenDevice, RequestDeviceIdHash) of
                 false ->
                     {error, device_mismatch};

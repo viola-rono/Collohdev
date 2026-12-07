@@ -25,13 +25,13 @@ get_env_bin(VarName) ->
 hmac_hex(Input) when is_binary(Input) ->
     Pepper = get_env_bin("DEVHUB_HMAC_PEPPER"),
     Mac = crypto:mac(hmac, sha256, Pepper, Input),
-    binary:encode_hex(Mac, lowercase).
+    string:lowercase(binary:encode_hex(Mac)).
 
 -spec hash_otp(binary(), binary()) -> binary().
 hash_otp(OtpCode, ChallengeId) ->
     Pepper = get_env_bin("DEVHUB_HMAC_PEPPER"),
     Mac = crypto:mac(hmac, sha256, Pepper, <<ChallengeId/binary, ":", OtpCode/binary>>),
-    binary:encode_hex(Mac, lowercase).
+    string:lowercase(binary:encode_hex(Mac)).
 
 -spec verify_otp_hash(binary(), binary(), binary()) -> boolean().
 verify_otp_hash(ProvidedOtp, ChallengeId, StoredHashHex) ->
@@ -42,7 +42,7 @@ verify_otp_hash(ProvidedOtp, ChallengeId, StoredHashHex) ->
 hash_token(Token) ->
     Pepper = get_env_bin("DEVHUB_HMAC_PEPPER"),
     Mac = crypto:mac(hmac, sha256, Pepper, Token),
-    binary:encode_hex(Mac, lowercase).
+    string:lowercase(binary:encode_hex(Mac)).
 
 -spec encrypt_at_rest(binary()) -> binary().
 encrypt_at_rest(Plaintext) when is_binary(Plaintext) ->
@@ -83,7 +83,8 @@ verify_jwt(TokenBin) ->
     Secret = get_env_bin("DEVHUB_JWT_SECRET"),
     Jwk = jose_jwk:from_oct(Secret),
     case jose_jwt:verify_strict(Jwk, [<<"HS256">>], TokenBin) of
-        {true, #jose_jwt{fields = Claims}, _Jws} ->
+        {true, Jwt, _Jws} ->
+            {_Modules, Claims} = jose_jwt:to_map(Jwt),
             Now = erlang:system_time(second),
             Exp = maps:get(<<"exp">>, Claims, 0),
             Iss = maps:get(<<"iss">>, Claims, <<>>),
@@ -98,10 +99,12 @@ verify_jwt(TokenBin) ->
 
 -spec random_uuid() -> binary().
 random_uuid() ->
-    <<A:32, B:16, C:12, D:14, E:48>> = crypto:strong_rand_bytes(16),
+    <<A:32, B:16, C0:16, D0:16, E:48>> = crypto:strong_rand_bytes(16),
+    C = (C0 band 16#0fff) bor 16#4000,
+    D = (D0 band 16#3fff) bor 16#8000,
     list_to_binary(io_lib:format(
-        "~8.16.0b-~4.16.0b-4~3.16.0b-~4.16.0b-~12.16.0b",
-        [A, B, C, (D bor 16#8000), E]
+        "~8.16.0b-~4.16.0b-~4.16.0b-~4.16.0b-~12.16.0b",
+        [A, B, C, D, E]
     )).
 
 -spec random_otp_6() -> binary().

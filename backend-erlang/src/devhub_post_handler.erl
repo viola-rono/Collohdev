@@ -35,7 +35,7 @@ route_request(<<"POST">>, <<"/v1/posts/media/image">>, UserId, _Role, DeviceIdHa
 route_request(<<"POST">>, <<"/v1/posts/media/video">>, UserId, _Role, DeviceIdHash, IpHmac, Req0, State) ->
     handle_video_upload(UserId, DeviceIdHash, IpHmac, Req0, State);
 
-route_request(<<"POST">>, <<"/v1/posts/media/recombine">>, UserId, _Role, DeviceIdHash, IpHmac, Req0, State) ->
+route_request(<<"POST">>, <<"/v1/posts/media/recombine">>, UserId, _Role, _DeviceIdHash, IpHmac, Req0, State) ->
     {ok, BodyBin, Req1} = read_json_body(Req0, <<>>),
     case decode_json(BodyBin) of
         {ok, #{<<"video_asset_id">> := VidId, <<"audio_id">> := AudId}} ->

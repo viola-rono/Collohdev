@@ -94,7 +94,7 @@ run_sandboxed_reencode(RawBytes, InputExt, Kind) ->
                     0 ->
                         case file:read_file(OutPath) of
                             {ok, CleanBytes} when byte_size(CleanBytes) > 0, byte_size(CleanBytes) =< ?MAX_UPLOAD_BYTES ->
-                                Fingerprint = binary:encode_hex(crypto:hash(sha256, CleanBytes), lowercase),
+                                Fingerprint = string:lowercase(binary:encode_hex(crypto:hash(sha256, CleanBytes))),
                                 {ok, #{
                                     filename => list_to_binary(OutFilename),
                                     fingerprint_sha256 => Fingerprint,
